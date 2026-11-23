@@ -21,7 +21,7 @@ struct FeedbackActionButton: View {
             .padding(.vertical, compact ? 0 : 10)
             .frame(width: compact ? 44 : nil)
             .frame(minHeight: 44)
-            .background(Color.klikSurface, in: Capsule())
+            .background(Color.klikSurface, in: .capsule)
             .overlay {
                 Capsule()
                     .stroke(Color.klikBorder, lineWidth: 1)

@@ -9,6 +9,39 @@ struct RestaurantMenuURLParserTests {
         #expect(route == RestaurantMenuRoute(slug: "bistro-klik"))
     }
 
+    @Test(arguments: [
+        ("/menu/restaurant", "restaurant"),
+        ("/menu/my-restaurant", "my-restaurant"),
+        ("/menu/restaurant123", "restaurant123"),
+        ("/menu/my%2Drestaurant", "my-restaurant"),
+        ("/menu/restaurant?lang=pl", "restaurant"),
+        ("/menu/" + String(repeating: "a", count: 120), String(repeating: "a", count: 120))
+    ])
+    func acceptsValidPaths(path: String, slug: String) {
+        #expect(RestaurantMenuURLParser.parse("https://app.klikmenu.pl" + path)?.slug == slug)
+    }
+
+    @Test(arguments: [
+        "/menu/my%252Drestaurant",
+        "/menu/my%2Frestaurant",
+        "/menu%2Frestaurant",
+        "/menu/my%252Frestaurant",
+        "/menu/my--restaurant",
+        "/menu/-restaurant",
+        "/menu/restaurant-",
+        "/menu/Restaurant",
+        "/MENU/restaurant",
+        "/menu/",
+        "/menu//restaurant",
+        "//menu/restaurant",
+        "/menu/restaurant/",
+        "/menu/restaurant/extra",
+        "/menu/" + String(repeating: "a", count: 121)
+    ])
+    func rejectsInvalidPaths(_ path: String) {
+        #expect(RestaurantMenuURLParser.parse("https://app.klikmenu.pl" + path) == nil)
+    }
+
     @Test func acceptsExplicitHTTPSPort443() {
         let route = RestaurantMenuURLParser.parse("https://app.klikmenu.pl:443/menu/bistro-klik")
         #expect(route?.slug == "bistro-klik")

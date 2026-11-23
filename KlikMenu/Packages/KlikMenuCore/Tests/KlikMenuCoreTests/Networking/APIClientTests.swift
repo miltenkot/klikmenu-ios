@@ -129,6 +129,62 @@ struct APIClientTests {
         }
     }
 
+    @Test func mapsMalformedErrorResponseToFallbackMessage() async {
+        MockURLProtocol.setHandler { _ in (503, Data("not JSON".utf8)) }
+
+        do {
+            _ = try await makeAPI().fetchFeedbackConfig(slug: "bistro")
+            Issue.record("Expected HTTP error")
+        } catch let error as APIError {
+            #expect(error == .http(statusCode: 503, message: "Wystąpił błąd serwera.", code: nil))
+        } catch {
+            Issue.record("Unexpected error \(error)")
+        }
+    }
+
+    @Test func preservesServerErrorDetails() async {
+        MockURLProtocol.setHandler { _ in
+            (400, Data(#"{"error":{"code":"INVALID","message":"Invalid request"}}"#.utf8))
+        }
+
+        do {
+            _ = try await makeAPI().fetchFeedbackConfig(slug: "bistro")
+            Issue.record("Expected HTTP error")
+        } catch let error as APIError {
+            #expect(error == .http(statusCode: 400, message: "Invalid request", code: "INVALID"))
+        } catch {
+            Issue.record("Unexpected error \(error)")
+        }
+    }
+
+    @Test func mapsMalformedSuccessfulResponseToDecodingError() async {
+        MockURLProtocol.setHandler { _ in (200, Data("not JSON".utf8)) }
+
+        do {
+            _ = try await makeAPI().fetchFeedbackConfig(slug: "bistro")
+            Issue.record("Expected decoding error")
+        } catch let error as APIError {
+            #expect(error == .decoding)
+        } catch {
+            Issue.record("Unexpected error \(error)")
+        }
+    }
+
+    @Test func feedbackConfigRequestEncodesSlugAndHasNoQuery() async throws {
+        MockURLProtocol.setHandler { request in
+            let url = try #require(request.url)
+            let components = try #require(URLComponents(url: url, resolvingAgainstBaseURL: false))
+            #expect(components.percentEncodedPath == "/api/v1/public/restaurants/caf%C3%A9%20&%20bar/feedback-config")
+            #expect(components.query == nil)
+            #expect(request.httpMethod == "GET")
+            #expect(request.value(forHTTPHeaderField: "Accept") == "application/json")
+            #expect(request.timeoutInterval == 20)
+            return (200, Data(#"{"data":{"enabled":false,"restaurantName":"Bistro","baseLocale":"pl","availableLocales":["pl"],"waiters":[]}}"#.utf8))
+        }
+
+        _ = try await makeAPI().fetchFeedbackConfig(slug: "café & bar")
+    }
+
     @Test func decodesFeedbackConfig() async throws {
         let body = Data(
             #"""

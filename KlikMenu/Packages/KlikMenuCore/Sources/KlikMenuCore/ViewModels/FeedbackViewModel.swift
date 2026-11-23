@@ -28,8 +28,13 @@ public final class FeedbackViewModel {
         self.api = api
     }
 
+    public var isSubmitting: Bool {
+        if case .submitting = state { return true }
+        return false
+    }
+
     public var canSubmit: Bool {
-        selectedWaiterID != nil && (1...5).contains(rating) && state != .submitting
+        selectedWaiterID != nil && (1...5).contains(rating) && !isSubmitting
     }
 
     public func submit(slug: String) async {
@@ -55,15 +60,3 @@ public final class FeedbackViewModel {
     }
 }
 
-extension FeedbackViewModel.State: Equatable {
-    public static func == (lhs: Self, rhs: Self) -> Bool {
-        switch (lhs, rhs) {
-        case (.idle, .idle), (.submitting, .submitting), (.success, .success):
-            true
-        case (.error(let lhsMessage), .error(let rhsMessage)):
-            String(localized: lhsMessage) == String(localized: rhsMessage)
-        default:
-            false
-        }
-    }
-}

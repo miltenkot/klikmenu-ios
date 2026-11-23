@@ -253,6 +253,9 @@
         }
       }
     },
+    "Nie udało się uruchomić kamery. Spróbuj ponownie." : {
+
+    },
     "Otwórz Ustawienia" : {
       "comment" : "Button that opens system Settings for camera permission.",
       "extractionState" : "manual",
@@ -379,6 +382,9 @@
         }
       }
     },
+    "Spróbuj ponownie" : {
+
+    },
     "Wczytywanie menu…" : {
       "comment" : "Loading text shown while resolving QR code and opening menu.",
       "extractionState" : "manual",
@@ -417,48 +423,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Завантаження меню…"
-          }
-        }
-      }
-    },
-    "Wykryto kod QR. Wczytywanie menu." : {
-      "comment" : "VoiceOver announcement when a QR code is detected.",
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "QR kód byl rozpoznán. Načítá se menu."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "QR-Code erkannt. Menü wird geladen."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "QR code detected. Loading menu."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wykryto kod QR. Wczytywanie menu."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "QR kód bol rozpoznaný. Načítava sa menu."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "QR-код виявлено. Завантаження меню."
           }
         }
       }
@@ -543,6 +507,48 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Наведіть на QR-код"
+          }
+        }
+      }
+    },
+    "Wykryto kod QR. Wczytywanie menu." : {
+      "comment" : "VoiceOver announcement when a QR code is detected.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR kód byl rozpoznán. Načítá se menu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-Code erkannt. Menü wird geladen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR code detected. Loading menu."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wykryto kod QR. Wczytywanie menu."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR kód bol rozpoznaný. Načítava sa menu."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-код виявлено. Завантаження меню."
           }
         }
       }

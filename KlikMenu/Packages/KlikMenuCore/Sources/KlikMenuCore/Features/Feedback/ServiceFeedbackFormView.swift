@@ -27,12 +27,15 @@ struct ServiceFeedbackFormView: View {
                 } header: {
                     Text("Wybierz kelnera", bundle: #bundle)
                 }
+                .disabled(model.isSubmitting)
 
                 Section {
                     FeedbackStarRatingControl(rating: $model.rating)
+                        .opacity(model.isSubmitting ? 0.4 : 1)
                 } header: {
                     Text("Ocena", bundle: #bundle)
                 }
+                .disabled(model.isSubmitting)
 
                 Section {
                     TextEditor(text: $model.comment)
@@ -59,6 +62,7 @@ struct ServiceFeedbackFormView: View {
                 } header: {
                     Text("Komentarz (opcjonalnie)", bundle: #bundle)
                 }
+                .disabled(model.isSubmitting)
 
                 if case .error(let message) = model.state {
                     Section {
@@ -75,7 +79,7 @@ struct ServiceFeedbackFormView: View {
                         isCommentFocused = false
                         Task { await model.submit(slug: slug) }
                     } label: {
-                        if model.state == .submitting {
+                        if model.isSubmitting {
                             ProgressView()
                                 .frame(maxWidth: .infinity)
                         } else {

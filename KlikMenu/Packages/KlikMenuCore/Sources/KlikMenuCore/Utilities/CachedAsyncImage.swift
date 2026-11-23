@@ -6,11 +6,16 @@ import UIKit
 import AppKit
 #endif
 
+extension EnvironmentValues {
+    @Entry public var cachedImageLoader: CachedImageLoader = .shared
+}
+
 struct CachedAsyncImage: View {
     let url: URL?
     let cacheKey: String?
     let contentMode: ContentMode
 
+    @Environment(\.cachedImageLoader) private var imageLoader
     @State private var phase: AsyncImagePhase = .empty
 
   init(url: URL?, cacheKey: String?, contentMode: ContentMode) {
@@ -56,7 +61,7 @@ struct CachedAsyncImage: View {
 
         do {
             ImageURLCacheConfiguration.configureIfNeeded()
-            let data = try await CachedImageLoader.shared.load(url: url, cacheKey: resolvedCacheKey)
+            let data = try await imageLoader.load(url: url, cacheKey: resolvedCacheKey)
             guard let image = platformImage(from: data) else {
                 phase = .failure(ImageLoadError.invalidResponse)
                 return

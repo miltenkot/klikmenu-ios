@@ -31,7 +31,10 @@ func submitsValidFeedback() async {
     model.rating = 5
     model.comment = "  Super  "
     await model.submit(slug: "r")
-    #expect(model.state == .success)
+    guard case .success = model.state else {
+        Issue.record("Expected success state")
+        return
+    }
     #expect(api.lastRequest?.waiterID == "w")
     #expect(api.lastRequest?.rating == 5)
     #expect(api.lastRequest?.comment == "Super")
@@ -100,24 +103,44 @@ func mapsFeedbackServerError() async {
 
 @Test @MainActor
 func blocksSubmitWhileRequestInFlight() async {
-    final class SlowAPI: KlikMenuAPIClient, @unchecked Sendable {
+    actor PausedAPI: KlikMenuAPIClient {
+        private var requestContinuation: CheckedContinuation<Void, Never>?
+        private var startedContinuation: CheckedContinuation<Void, Never>?
+
         func fetchMenu(slug: String, locale: SupportedLocale) async throws -> RestaurantMenu {
             throw APIError.network
         }
         func fetchFeedbackConfig(slug: String) async throws -> FeedbackConfig { throw APIError.network }
         func submitFeedback(slug: String, request: FeedbackRequest) async throws -> SubmitFeedbackResponseDTO {
-            try await Task.sleep(nanoseconds: 200_000_000)
+            await withCheckedContinuation { continuation in
+                requestContinuation = continuation
+                startedContinuation?.resume()
+                startedContinuation = nil
+            }
             return SubmitFeedbackResponseDTO(accepted: true)
+        }
+        func waitUntilStarted() async {
+            if requestContinuation != nil { return }
+            await withCheckedContinuation { startedContinuation = $0 }
+        }
+        func finishRequest() {
+            requestContinuation?.resume()
+            requestContinuation = nil
         }
     }
 
-    let model = FeedbackViewModel(api: SlowAPI())
+    let api = PausedAPI()
+    let model = FeedbackViewModel(api: api)
     model.selectedWaiterID = "w"
     model.rating = 5
     async let first: Void = model.submit(slug: "r")
-    try? await Task.sleep(nanoseconds: 20_000_000)
-    #expect(model.state == .submitting)
+    await api.waitUntilStarted()
+    #expect(model.isSubmitting)
     #expect(model.canSubmit == false)
+    await api.finishRequest()
     await first
-    #expect(model.state == .success)
+    guard case .success = model.state else {
+        Issue.record("Expected success state")
+        return
+    }
 }

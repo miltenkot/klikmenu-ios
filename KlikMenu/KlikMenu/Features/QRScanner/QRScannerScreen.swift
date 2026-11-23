@@ -12,7 +12,9 @@ struct QRScannerScreen: View {
 
     @State private var cameraAuthorized = false
     @State private var permissionDenied = false
+    @State private var cameraFailed = false
     @State private var isResolvingCode = false
+    @State private var lastInvalidAnnouncementTime: TimeInterval?
     #if targetEnvironment(simulator)
     @State private var simulatorMenuSlug = "burger-klik"
 
@@ -29,7 +31,7 @@ struct QRScannerScreen: View {
     var body: some View {
         ZStack {
             if cameraAuthorized {
-                QRScannerView(onCode: handleScannedCode)
+                QRScannerView(isSceneActive: scenePhase == .active, onCode: handleScannedCode, onError: handleScannerError)
                     .id(scannerResetID)
                     .ignoresSafeArea()
                     .accessibilityHidden(true)
@@ -65,7 +67,7 @@ struct QRScannerScreen: View {
 
                         Button {
                             guard route == nil, let url = simulatorMenuURL else { return }
-                            handleScannedCode(url.absoluteString)
+                            _ = handleScannedCode(url.absoluteString)
                         } label: {
                             Text(verbatim: "pobierz menu")
                                 .font(.headline)
@@ -82,12 +84,24 @@ struct QRScannerScreen: View {
                 }
                 .frame(width: 240, height: 240)
 
-                Text("Wyceluj w kod QR")
+                Text(cameraFailed
+                     ? LocalizedStringKey("Nie udało się uruchomić kamery. Spróbuj ponownie.")
+                     : LocalizedStringKey("Wyceluj w kod QR"))
                     .font(.headline)
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
                     .padding()
                     .accessibilityAddTraits(.isHeader)
+
+                if cameraFailed {
+                    Button("Spróbuj ponownie") {
+                        cameraFailed = false
+                        scannerResetID = UUID()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Color.klikAccent)
+                    .frame(minHeight: 44)
+                }
 
                 if permissionDenied {
                     CameraPermissionPrompt(openSettings: openSettings)
@@ -114,6 +128,12 @@ struct QRScannerScreen: View {
             }
         }
         #endif
+        .onChange(of: scannerResetID) { _, _ in
+            isResolvingCode = false
+        }
+        .onChange(of: route) { _, newRoute in
+            if newRoute == nil { isResolvingCode = false }
+        }
         .onChange(of: permissionDenied) { _, isDenied in
             if isDenied {
                 announce("Brak dostępu do kamery. Otwórz Ustawienia, aby włączyć skanowanie kodów QR.")
@@ -121,34 +141,48 @@ struct QRScannerScreen: View {
         }
     }
 
-    private func handleScannedCode(_ code: String) {
-        if code == lastRejectedCode {
-            isResolvingCode = false
-            scannerResetID = UUID()
-            return
-        }
-
-        if let parsed = RestaurantMenuInvocation.route(from: code) {
-            isResolvingCode = true
-            announce("Wykryto kod QR. Wczytywanie menu.")
-            DispatchQueue.main.async {
-                route = parsed
-            }
-        } else {
-            isResolvingCode = false
+    private func handleScannedCode(_ code: String) -> Bool {
+        guard route == nil, !isResolvingCode else { return false }
+        guard let parsed = RestaurantMenuInvocation.route(from: code) else {
+            guard code != lastRejectedCode else { return false }
             lastRejectedCode = code
-            scannerResetID = UUID()
-            announce("Nie rozpoznano kodu QR. Spróbuj ponownie.")
+            let now = ProcessInfo.processInfo.systemUptime
+            if lastInvalidAnnouncementTime.map({ now - $0 >= 3 }) ?? true {
+                lastInvalidAnnouncementTime = now
+                announce("Nie rozpoznano kodu QR. Spróbuj ponownie.")
+            }
+            return false
+        }
+        isResolvingCode = true
+        announce("Wykryto kod QR. Wczytywanie menu.")
+        route = parsed
+        return true
+    }
+
+    private func handleScannerError(_ error: ScannerError) {
+        isResolvingCode = false
+        switch error {
+        case .permissionDenied, .permissionRestricted:
+            cameraAuthorized = false
+            cameraFailed = false
+            permissionDenied = true
+        default:
+            cameraFailed = true
+            announce("Nie udało się uruchomić kamery. Spróbuj ponownie.")
         }
     }
 
     private func updateCameraAccess(requestIfNeeded: Bool) async {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
+            let wasAuthorized = cameraAuthorized
             cameraAuthorized = true
             permissionDenied = false
-            isResolvingCode = false
-            scannerResetID = UUID()
+            if !wasAuthorized {
+                cameraFailed = false
+                isResolvingCode = false
+                scannerResetID = UUID()
+            }
         case .notDetermined:
             guard requestIfNeeded else {
                 cameraAuthorized = false
@@ -157,6 +191,7 @@ struct QRScannerScreen: View {
                 return
             }
             let granted = await AVCaptureDevice.requestAccess(for: .video)
+            guard !Task.isCancelled else { return }
             cameraAuthorized = granted
             permissionDenied = !granted
             if !granted {

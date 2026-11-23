@@ -20,9 +20,7 @@ public struct MenuErrorView: View {
             Text(message)
         } actions: {
             Button(LocalizedStringResource("Spróbuj ponownie", bundle: #bundle), action: retry)
-                .buttonStyle(.borderedProminent)
                 .tint(Color.klikAccent)
-                .frame(minHeight: 44)
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity)

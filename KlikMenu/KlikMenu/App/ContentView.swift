@@ -24,7 +24,7 @@ struct ContentView: View {
                     .font(.subheadline.weight(.semibold))
                     .padding(.horizontal, 14)
                     .frame(height: 44)
-                    .background(.ultraThinMaterial, in: Capsule())
+                    .background(.ultraThinMaterial, in: .capsule)
                     .buttonStyle(.plain)
                     .accessibilityRespondsToUserInteraction(true)
                     .accessibilitySortPriority(1)

@@ -204,6 +204,17 @@ import Testing
         #expect(OrderListCalculator.percentageSuffix(for: charge) == nil)
     }
 
+    @Test(arguments: [
+        (Decimal(10), "10%"),
+        (Decimal(string: "12.5")!, "12.5%"),
+        (Decimal(string: "12.345")!, "12.34%")
+    ])
+    func formatsPercentageServiceChargeSuffix(value: Decimal, expected: String) {
+        let charge = ServiceCharge(type: .percentage, value: value, label: "Opłata")
+
+        #expect(OrderListCalculator.percentageSuffix(for: charge) == expected)
+    }
+
     @Test
     func nilServiceChargeProducesZeroFee() {
         let items = [makeOrderLine(unitPrice: "20.00", quantity: 2)]

@@ -25,6 +25,12 @@ struct FeedbackStarRatingControl: View {
     }
 }
 
+private struct FeedbackStarButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+    }
+}
+
 private struct FeedbackStarButton: View {
     let star: Int
     let isFilled: Bool
@@ -35,12 +41,13 @@ private struct FeedbackStarButton: View {
         Button(action: action) {
             Image(systemName: "star")
                 .symbolVariant(isFilled ? .fill : .none)
+                .contentTransition(.identity)
                 .font(.title2)
                 .foregroundStyle(isFilled ? Color.klikAccent : Color.klikAccent.opacity(0.22))
                 .frame(width: 44, height: 44)
                 .contentShape(.rect)
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(FeedbackStarButtonStyle())
         .accessibilityLabel(Text("\(star) z 5 gwiazdek", bundle: #bundle))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityHint(

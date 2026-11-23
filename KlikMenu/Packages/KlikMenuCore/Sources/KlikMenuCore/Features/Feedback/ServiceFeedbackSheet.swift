@@ -5,13 +5,13 @@ public struct ServiceFeedbackSheet: View {
     public let slug: String
     public let config: FeedbackConfig
     @Environment(\.dismiss) private var dismiss
-    @State private var viewModel: FeedbackViewModel
+    private let viewModel: FeedbackViewModel
     @FocusState private var isCommentFocused: Bool
 
     public init(slug: String, config: FeedbackConfig, viewModel: FeedbackViewModel) {
         self.slug = slug
         self.config = config
-        _viewModel = State(initialValue: viewModel)
+        self.viewModel = viewModel
     }
 
     public var body: some View {
@@ -88,9 +88,7 @@ struct FeedbackThankYouView: View {
                 .foregroundStyle(Color.klikMuted)
                 .multilineTextAlignment(.center)
             Button(LocalizedStringResource("Zamknij", bundle: #bundle), action: onDismiss)
-                .buttonStyle(.borderedProminent)
                 .tint(Color.klikAccent)
-                .frame(minHeight: 44)
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

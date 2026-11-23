@@ -1,7 +1,7 @@
 {
   "configurations" : [
     {
-      "id" : "3688C278-B142-4385-8152-DDD41EC09435",
+      "id" : "7EADE41D-7835-4145-BEBC-BF9A5DF7A5B2",
       "name" : "Configuration 1",
       "options" : {
 
@@ -14,27 +14,24 @@
   },
   "testTargets" : [
     {
-      "parallelizable" : false,
       "target" : {
         "containerPath" : "container:KlikMenu.xcodeproj",
         "identifier" : "2A82584F3010F1A7003FB5CC",
-        "name" : "KlikMenuTests"
+        "name" : "Missing Target"
       }
     },
     {
-      "parallelizable" : false,
       "target" : {
         "containerPath" : "container:KlikMenu.xcodeproj",
         "identifier" : "2A82587E3010F221003FB5CC",
-        "name" : "KlikMenuClipTests"
+        "name" : "Missing Target"
       }
     },
     {
-      "parallelizable" : false,
       "target" : {
         "containerPath" : "container:KlikMenu.xcodeproj",
         "identifier" : "2A9C20033017C00100E956B9",
-        "name" : "KlikMenuCoreTests"
+        "name" : "Missing Target"
       }
     }
   ],

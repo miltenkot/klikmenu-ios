@@ -22,11 +22,19 @@ enum OrderListPersistence {
         UserDefaults.standard.set(data, forKey: storageKey(restaurantSlug: orderList.restaurantSlug))
     }
 
-    static func clear(restaurantSlug: String) {
-        UserDefaults.standard.removeObject(forKey: storageKey(restaurantSlug: restaurantSlug))
+    static func clear(restaurantSlug: String, defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: storageKey(restaurantSlug: restaurantSlug))
     }
 
     private static func storageKey(restaurantSlug: String) -> String {
         keyPrefix + restaurantSlug
     }
 }
+
+#if DEBUG
+public enum OrderListUITestSupport {
+    public static func clear(restaurantSlug: String, defaults: UserDefaults = .standard) {
+        OrderListPersistence.clear(restaurantSlug: restaurantSlug, defaults: defaults)
+    }
+}
+#endif

@@ -16,6 +16,7 @@ private actor LocaleRecordingAPI: KlikMenuAPIClient {
     private var unsupportedLocales: Set<SupportedLocale> = []
     private var holdFirstRequest = false
     private var pendingContinuations: [CheckedContinuation<RestaurantMenu, Error>] = []
+    private var firstRequestWaiter: CheckedContinuation<Void, Never>?
 
     func configure(holdFirstRequest: Bool) {
         self.holdFirstRequest = holdFirstRequest
@@ -34,6 +35,8 @@ private actor LocaleRecordingAPI: KlikMenuAPIClient {
         if holdFirstRequest, menuLocales.count == 1 {
             return try await withCheckedThrowingContinuation { continuation in
                 pendingContinuations.append(continuation)
+                firstRequestWaiter?.resume()
+                firstRequestWaiter = nil
             }
         }
         if unsupportedLocales.contains(locale) {
@@ -47,6 +50,13 @@ private actor LocaleRecordingAPI: KlikMenuAPIClient {
             return menu
         }
         throw APIError.network
+    }
+
+    func waitForFirstRequest() async {
+        guard pendingContinuations.isEmpty else { return }
+        await withCheckedContinuation { continuation in
+            firstRequestWaiter = continuation
+        }
     }
 
     func resumePending(with menu: RestaurantMenu) {
@@ -149,7 +159,7 @@ func staleMenuResponseDoesNotOverwriteNewerLocale() async {
     let firstLoad = Task {
         await model.load(slug: "bistro")
     }
-    try? await Task.sleep(for: .milliseconds(40))
+    await api.waitForFirstRequest()
 
     preferences.values = ["en"]
     await model.reloadIfLanguageChanged()

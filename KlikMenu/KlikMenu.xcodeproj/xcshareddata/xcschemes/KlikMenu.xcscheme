@@ -29,7 +29,10 @@
       shouldUseLaunchSchemeArgsEnv = "YES">
       <TestPlans>
          <TestPlanReference
-            reference = "container:KlikMenu.xctestplan"
+            reference = "container:KlikMenu-FullTests.xctestplan">
+         </TestPlanReference>
+         <TestPlanReference
+            reference = "container:KlikMenu-UnitTests.xctestplan"
             default = "YES">
          </TestPlanReference>
       </TestPlans>
