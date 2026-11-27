@@ -53,8 +53,14 @@ jobs:
           # App scheme exposes real simulator destinations; framework-only schemes often do not on CI.
           # Pin OS=27.0: xcode-27 image lists iPhone 18 Pro under iOS 27.0 (not under 27.2).
           # KlikMenu-FullTests covers app, clip, core, and UI test targets (UnitTests stays the local default).
+          #
+          # Skip KlikMenuClipTests on GitHub runners: after the main app UI suite, launching the
+          # App Clip test host often fails with LaunchServices "GUID and sequence number do not
+          # match". The Clip suite is a one-line Core-link smoke already covered by
+          # RestaurantMenuURLParserTests / KlikMenuTests; keep it in the plan for local/Xcode Cloud.
           xcodebuild test \
             -project KlikMenu.xcodeproj \
             -scheme KlikMenu \
             -testPlan KlikMenu-FullTests \
-            -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0'
+            -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.0' \
+            -skip-testing:KlikMenuClipTests
