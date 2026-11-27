@@ -22,6 +22,7 @@ public struct MenuErrorView: View {
             Button(LocalizedStringResource("Spróbuj ponownie", bundle: #bundle), action: retry)
                 .tint(Color.klikAccent)
         }
+        .accessibilityIdentifier("menuErrorView")
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background { Color.klikPageBackground.ignoresSafeArea() }

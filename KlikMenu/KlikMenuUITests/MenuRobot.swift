@@ -159,12 +159,26 @@ struct MenuRobot {
     }
 
     func checkEmptyMenu(file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(app.staticTexts["Menu jest puste"].waitForExistence(timeout: 10), file: file, line: line)
+        // Identifier is stable: ContentUnavailableView title is not always a separate staticText.
+        XCTAssertTrue(
+            app.descendants(matching: .any)["emptyMenuView"].waitForExistence(timeout: 10),
+            file: file,
+            line: line
+        )
     }
 
     func checkMissingMenu(file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(app.staticTexts["Nie udało się wczytać menu"].waitForExistence(timeout: 10), file: file, line: line)
-        XCTAssertTrue(app.buttons["Spróbuj ponownie"].exists, file: file, line: line)
+        XCTAssertTrue(
+            app.descendants(matching: .any)["menuErrorView"].waitForExistence(timeout: 10),
+            file: file,
+            line: line
+        )
+        // Action buttons inside ContentUnavailableView keep their localized label, not custom identifiers.
+        XCTAssertTrue(
+            app.buttons["Spróbuj ponownie"].waitForExistence(timeout: 5),
+            file: file,
+            line: line
+        )
     }
 
     func openFeedback(file: StaticString = #filePath, line: UInt = #line) {

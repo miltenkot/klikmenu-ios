@@ -13,6 +13,7 @@ public struct EmptyMenuView: View {
         } description: {
             Text("Ta restauracja nie ma jeszcze dostępnych pozycji.", bundle: #bundle)
         }
+        .accessibilityIdentifier("emptyMenuView")
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background { Color.klikPageBackground.ignoresSafeArea() }
     }
