@@ -1,7 +1,7 @@
 import Testing
 import KlikMenuCore
 
-@Suite
+@Suite(.serialized)
 @MainActor
 struct RestaurantMenuViewModelTests {
     @Test
